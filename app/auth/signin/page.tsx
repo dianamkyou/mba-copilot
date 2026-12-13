@@ -39,8 +39,8 @@ export default function SignInPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-      <div className="bg-white rounded-2xl shadow-lg p-8 w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="float-in glass rounded-2xl shadow-lg p-8 w-full max-w-md">
         <div className="flex justify-center mb-6">
           <div className="w-16 h-16 bg-columbia-100 rounded-full flex items-center justify-center">
             <Lock className="w-8 h-8 text-columbia-600" />

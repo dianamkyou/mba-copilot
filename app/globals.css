@@ -9,7 +9,7 @@
 
 body {
   color: var(--foreground);
-  background: var(--background);
+  background: var(--sky-bottom);
 }
 
 /* Custom scrollbar */
@@ -83,3 +83,245 @@ body {
 .loading-dot:nth-child(1) { animation-delay: 0s; }
 .loading-dot:nth-child(2) { animation-delay: 0.2s; }
 .loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+/* ------------------------------------------------------------------
+   Time-of-day theme. <html data-phase="morning|afternoon|evening|night">
+   is set by app/components/SkyBackground.tsx from the viewer's clock.
+   The default (before it runs) is the afternoon look.
+   ------------------------------------------------------------------ */
+:root,
+:root[data-phase='afternoon'] {
+  --sky-top: #6cc3f5;
+  --sky-mid: #a9defa;
+  --sky-bottom: #e3f6ff;
+  --hill-1: #9bd38a;
+  --hill-2: #6fbf73;
+  --hill-3: #4fa860;
+  --orb-x: 72%;
+  --orb-y: 9%;
+  --orb-color: #fff4b8;
+  --orb-glow: rgba(255, 238, 150, 0.7);
+  --cloud: rgba(255, 255, 255, 0.92);
+  --stars: 0;
+  --window: 0.15;
+  --house-wall: #fff1dc;
+  --house-roof: #e57a63;
+  --c-50: #f0f9ff; --c-100: #e0f2fe; --c-200: #bae6fd; --c-300: #7dd3fc;
+  --c-400: #38bdf8; --c-500: #0ea5e9; --c-600: #0284c7; --c-700: #0369a1;
+  --c-800: #075985; --c-900: #0c4a6e;
+}
+:root[data-phase='morning'] {
+  --sky-top: #bcd0ff;
+  --sky-mid: #ffd6cf;
+  --sky-bottom: #ffe9c9;
+  --hill-1: #b7d9a8;
+  --hill-2: #96c98f;
+  --hill-3: #78b57a;
+  --orb-x: 18%;
+  --orb-y: 30%;
+  --orb-color: #ffe39a;
+  --orb-glow: rgba(255, 205, 140, 0.75);
+  --cloud: rgba(255, 255, 255, 0.85);
+  --stars: 0;
+  --window: 0.1;
+  --house-wall: #fff4e6;
+  --house-roof: #e9967a;
+  --c-50: #fff7f1; --c-100: #ffeadb; --c-200: #ffd2b5; --c-300: #ffb088;
+  --c-400: #ff8f60; --c-500: #f0703e; --c-600: #d9582a; --c-700: #b44421;
+  --c-800: #8f371d; --c-900: #732f1b;
+}
+:root[data-phase='evening'] {
+  --sky-top: #4a3f8f;
+  --sky-mid: #c4608f;
+  --sky-bottom: #ffab76;
+  --hill-1: #7a5a92;
+  --hill-2: #5a4379;
+  --hill-3: #3f2f63;
+  --orb-x: 78%;
+  --orb-y: 48%;
+  --orb-color: #ffd2a0;
+  --orb-glow: rgba(255, 160, 120, 0.7);
+  --cloud: rgba(255, 196, 214, 0.55);
+  --stars: 0.55;
+  --window: 0.9;
+  --house-wall: #f3dcc8;
+  --house-roof: #b8486a;
+  --c-50: #fdf2f8; --c-100: #fce7f3; --c-200: #fbcfe8; --c-300: #f9a8d4;
+  --c-400: #f472b6; --c-500: #e0489a; --c-600: #c0307e; --c-700: #9d2467;
+  --c-800: #7e1f55; --c-900: #671d49;
+}
+:root[data-phase='night'] {
+  --sky-top: #0f1236;
+  --sky-mid: #231f5c;
+  --sky-bottom: #4a3a7a;
+  --hill-1: #2f2f75;
+  --hill-2: #202060;
+  --hill-3: #15154a;
+  --orb-x: 80%;
+  --orb-y: 12%;
+  --orb-color: #f6f2dc;
+  --orb-glow: rgba(220, 220, 255, 0.45);
+  --cloud: rgba(150, 145, 215, 0.28);
+  --stars: 1;
+  --window: 1;
+  --house-wall: #cfc3e0;
+  --house-roof: #6a4a9a;
+  --c-50: #eef2ff; --c-100: #e0e7ff; --c-200: #c7d2fe; --c-300: #a5b4fc;
+  --c-400: #818cf8; --c-500: #6366f1; --c-600: #4f46e5; --c-700: #4338ca;
+  --c-800: #3730a3; --c-900: #312e81;
+}
+
+/* The scene sits behind everything */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: linear-gradient(
+    to bottom,
+    var(--sky-top) 0%,
+    var(--sky-mid) 55%,
+    var(--sky-bottom) 100%
+  );
+  transition: background 1.2s ease;
+}
+
+.sky-orb {
+  position: absolute;
+  left: var(--orb-x);
+  top: var(--orb-y);
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: var(--orb-color);
+  box-shadow: 0 0 60px 30px var(--orb-glow);
+  transform: translate(-50%, -50%);
+  transition: left 1.6s ease, top 1.6s ease, background 1.2s ease, box-shadow 1.2s ease;
+  animation: orb-pulse 6s ease-in-out infinite;
+}
+@keyframes orb-pulse {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.08); }
+}
+
+.sky-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  animation: twinkle 3.6s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: calc(var(--stars) * 0.25); transform: scale(0.8); }
+  50% { opacity: var(--stars); transform: scale(1.25); }
+}
+
+.sky-cloud {
+  position: absolute;
+  fill: var(--cloud);
+  transition: fill 1.2s ease;
+  animation: drift linear infinite;
+}
+.sky-cloud-1 { top: 10%; width: 230px; animation-duration: 90s; animation-delay: -30s; }
+.sky-cloud-2 { top: 24%; width: 170px; animation-duration: 120s; animation-delay: -80s; }
+.sky-cloud-3 { top: 6%; width: 130px; animation-duration: 150s; animation-delay: -10s; }
+@keyframes drift {
+  from { transform: translateX(-300px); }
+  to { transform: translateX(calc(100vw + 300px)); }
+}
+
+.sky-hills {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 46vh;
+  min-height: 260px;
+}
+.hill { transition: fill 1.2s ease; }
+.hill-1 { fill: var(--hill-1); }
+.hill-2 { fill: var(--hill-2); }
+.hill-3 { fill: var(--hill-3); }
+.house-wall { fill: var(--house-wall); transition: fill 1.2s ease; }
+.house-roof { fill: var(--house-roof); transition: fill 1.2s ease; }
+.house-chimney { fill: #8a5a4a; }
+.house-door { fill: #7a4f3c; }
+.house-window {
+  fill: #ffd873;
+  opacity: var(--window);
+  transition: opacity 1.2s ease;
+  animation: window-glow 4s ease-in-out infinite;
+}
+@keyframes window-glow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.35); }
+}
+.smoke { fill: #fff; opacity: 0; animation: smoke 5s ease-out infinite; }
+.smoke-2 { animation-delay: 2.5s; }
+@keyframes smoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(14px, -34px) scale(1.6); }
+}
+
+/* Small time-of-day preview button, bottom-right corner */
+.sky-toggle {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 40;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.55);
+  backdrop-filter: blur(8px);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+}
+
+/* Playful touches */
+button,
+a[class*='rounded'] {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-duration: 200ms;
+}
+button:not(:disabled):hover { transform: translateY(-1px) scale(1.04); }
+button:not(:disabled):active { transform: scale(0.96); }
+
+@keyframes float-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.float-in { animation: float-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-8deg); }
+  75% { transform: rotate(8deg); }
+}
+.wiggle { animation: wiggle 2.8s ease-in-out infinite; }
+
+/* Frosted glass panels let the scene show through */
+.glass {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* People who ask their computer to avoid motion get a still scene */
+@media (prefers-reduced-motion: reduce) {
+  .sky-orb, .sky-star, .sky-cloud, .house-window, .smoke,
+  .float-in, .wiggle {
+    animation: none !important;
+  }
+  .sky-star { opacity: var(--stars); }
+  .sky-cloud-1 { transform: translateX(15vw); }
+  .sky-cloud-2 { transform: translateX(55vw); }
+  .sky-cloud-3 { transform: translateX(80vw); }
+  button { transition-duration: 0.01ms !important; }
+  button:not(:disabled):hover, button:not(:disabled):active { transform: none; }
+}

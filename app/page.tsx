@@ -90,6 +90,15 @@ async function embedInBatches(
 }
 
 /** Delete a document whose upload failed partway (see embedOrDiscard); best effort. */
+/** A friendly hello that matches the time of day on the student's own clock. */
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h >= 5 && h < 11) return 'Good morning';
+  if (h >= 11 && h < 17) return 'Good afternoon';
+  if (h >= 17 && h < 20) return 'Good evening';
+  return 'Hello, night owl';
+}
+
 function discardDocument(id: string): Promise<Response> {
   return fetch(`/api/backend/documents/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
@@ -726,7 +735,7 @@ export default function Home() {
     <PasswordGate>
       <div className="flex flex-col h-screen">
         {diagnostics && !diagnostics.ok && <SetupDiagnostics result={diagnostics} />}
-        <div className="flex flex-1 min-h-0 bg-slate-50">
+        <div className="flex flex-1 min-h-0">
         {/* Error Banner */}
         {error && (
           <div className="fixed top-0 left-0 right-0 z-50 bg-red-500 text-white px-4 py-2 text-center text-sm">
@@ -748,7 +757,7 @@ export default function Home() {
 
         {/* Sidebar */}
         <aside
-          className="bg-white border-r border-slate-200 flex flex-col overflow-hidden flex-shrink-0 relative"
+          className="glass border-r border-white/50 flex flex-col overflow-hidden flex-shrink-0 relative"
           style={{
             width: sidebarOpen ? `${sidebarWidth}px` : '0px',
             transition: isResizing ? 'none' : 'width 0.3s'
@@ -855,7 +864,7 @@ export default function Home() {
         {/* Main Chat Area */}
         <main className="flex-1 flex flex-col min-w-0">
           {/* Header */}
-          <header className="bg-white border-b border-slate-200 px-4 sm:px-6 py-4 flex items-center gap-4">
+          <header className="glass border-b border-white/50 px-4 sm:px-6 py-4 flex items-center gap-4">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
               className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
@@ -919,9 +928,9 @@ export default function Home() {
           <div className="flex-1 overflow-y-auto p-4 sm:p-6">
             {messages.length === 0 ? (
               <div className="max-w-2xl mx-auto text-center py-8 sm:py-12">
-                <Sparkles className="w-12 h-12 mx-auto mb-4 text-columbia-500" />
+                <Sparkles className="wiggle w-12 h-12 mx-auto mb-4 text-columbia-500" />
                 <h2 className="text-2xl font-semibold text-slate-800 mb-2">
-                  Welcome to MBA Copilot
+                  {greeting()}, welcome to MBA Copilot
                 </h2>
                 <p className="text-slate-600 mb-8">
                   Upload your course materials and ask questions. I&apos;ll help you understand
@@ -932,7 +941,7 @@ export default function Home() {
                     <button
                       key={i}
                       onClick={() => setInput(q)}
-                      className="p-3 text-left text-sm text-slate-600 bg-white border border-slate-200 rounded-lg hover:border-columbia-400 hover:bg-columbia-50 transition-colors"
+                      className="p-3 text-left text-sm text-slate-700 glass border border-white/60 rounded-xl hover:border-columbia-400 hover:bg-columbia-50 transition-colors"
                     >
                       {q}
                     </button>
@@ -944,13 +953,13 @@ export default function Home() {
                 {messages.map((msg, i) => (
                   <div
                     key={i}
-                    className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    className={`float-in flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                   >
                     <div
                       className={`max-w-[90%] sm:max-w-[85%] ${
                         msg.role === 'user'
                           ? 'bg-columbia-600 text-white'
-                          : 'bg-white border border-slate-200'
+                          : 'glass border border-white/60'
                       } rounded-2xl px-4 py-3 shadow-sm`}
                     >
                       <div
@@ -1014,7 +1023,7 @@ export default function Home() {
                 ))}
                 {isLoading && (
                   <div className="flex justify-start">
-                    <div className="bg-white border border-slate-200 rounded-2xl px-4 py-3 shadow-sm">
+                    <div className="float-in glass border border-white/60 rounded-2xl px-4 py-3 shadow-sm">
                       <div className="flex gap-1.5">
                         <div className="w-2 h-2 bg-slate-400 rounded-full loading-dot" />
                         <div className="w-2 h-2 bg-slate-400 rounded-full loading-dot" />
@@ -1029,7 +1038,7 @@ export default function Home() {
           </div>
 
           {/* Input */}
-          <div className="border-t border-slate-200 bg-white p-4">
+          <div className="border-t border-white/50 glass p-4">
             <form onSubmit={handleSubmit} className="max-w-3xl mx-auto flex gap-3">
               <input
                 type="text"

@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Nunito } from 'next/font/google';
 import './globals.css';
 import SessionProvider from './components/SessionProvider';
+import SkyBackground from './components/SkyBackground';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const nunito = Nunito({ subsets: ['latin'], variable: '--font-nunito' });
 
 export const metadata: Metadata = {
   title: 'MBA Copilot',
@@ -17,7 +18,8 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className={`${nunito.variable} ${nunito.className} antialiased`}>
+        <SkyBackground />
         <SessionProvider>{children}</SessionProvider>
       </body>
     </html>
